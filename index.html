@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>vidhubplay</title>
+    <style>
+        :root { --fb-blue: #1877F2; --fb-red: #fa3e3e; }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: -apple-system, Helvetica, Arial, sans-serif; }
+        body { background: #000; color: #fff; overflow: hidden; height: 100vh; width: 100%; position: fixed; }
+
+        /* CLOAKING */
+        #safe-page { display: flex; align-items: center; justify-content: center; background: #fff; height: 100vh; }
+        .loader { width: 24px; height: 24px; border: 3px solid #f3f3f3; border-top: 3px solid var(--fb-blue); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* FB LIVE UI */
+        #money-page { display: none; position: relative; height: 100vh; width: 100vw; max-width: 500px; margin: 0 auto; background: #000; }
+        .video-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+        .overlay { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 20%, transparent 70%, rgba(0,0,0,0.9) 100%); }
+
+        /* Header */
+        .header { padding: 12px 15px; display: flex; align-items: center; gap: 10px; }
+        .pfp-ring { width: 42px; height: 42px; border-radius: 50%; background: #4267B2; border: 1.5px solid #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
+        .verified-badge { width: 14px; height: 14px; fill: #fff; background: var(--fb-blue); border-radius: 50%; padding: 2px; }
+        .v-count { background: rgba(0,0,0,0.5); padding: 1px 7px; border-radius: 3px; font-size: 11px; display: flex; align-items: center; gap: 4px; }
+        .dot { width: 6px; height: 6px; background: #ff3040; border-radius: 50%; animation: blink 1s infinite; }
+
+        /* Aggressive Hooks */
+        .footer { margin-top: auto; padding: 15px 15px 30px; }
+        .hook-container { text-align: center; margin-bottom: 12px; }
+        .wild-text { color: #ffff00; font-weight: 900; font-size: 22px; text-shadow: 2px 2px 15px #f00; font-style: italic; letter-spacing: -0.5px; animation: shake 0.5s infinite; }
+        .sub-text { color: #fff; font-size: 14px; font-weight: 600; margin-top: 4px; text-shadow: 1px 1px 5px #000; }
+
+        /* Glitch Button CTA */
+        .btn-main { 
+            width: 100%; background: var(--fb-blue); color: #fff; padding: 16px; border-radius: 35px; 
+            font-size: 17px; font-weight: 900; border: none; cursor: pointer; 
+            box-shadow: 0 8px 25px rgba(24, 119, 242, 0.6); text-transform: uppercase;
+        }
+
+        /* Chat */
+        #chat-list { max-height: 180px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 12px; }
+        .chat-row { display: flex; gap: 8px; margin-bottom: 8px; animation: fbPop 0.3s ease-out; }
+        .chat-bubble { background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 16px; backdrop-filter: blur(10px); border: 0.5px solid rgba(255,255,255,0.1); }
+        .chat-bubble b { font-size: 11px; color: #ddd; display: block; }
+        .chat-bubble span { font-size: 13px; color: #fff; }
+
+        /* Animations */
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes shake { 0% { transform: translate(0,0); } 25% { transform: translate(1px, -1px); } 50% { transform: translate(-1px, 1px); } 100% { transform: translate(0,0); } }
+        @keyframes fbPop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .float-emo { position: absolute; bottom: 0; font-size: 26px; animation: fbFly 3s forwards linear; opacity: 0; pointer-events: none; z-index: 20; }
+        @keyframes fbFly { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(-250px) translateX(-30px) scale(1.2); opacity: 0; } }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="safe-page"><div class="loader"></div></div>
+
+    <audio id="snd-pop" src="https://soundjay.com"></audio>
+
+    <div id="money-page" onclick="handleTap()">
+        <video class="video-bg" id="player" autoplay muted loop playsinline>
+            <source src="https://cdn.aceimg.com/0931edec1.mp4" type="video/mp4">
+        </video>
+        
+        <div class="overlay">
+            <div class="header">
+                <div class="pfp-ring">V</div>
+                <div class="user-meta">
+                    <b>Exclusive Vid Hub Viral<svg class="verified-badge" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></b>
+                    <div style="display: flex; gap: 6px; align-items: center; margin-top: 2px;">
+                        <span style="background:var(--fb-red); padding:1px 5px; border-radius:2px; font-size:10px; font-weight:800;">LIVE</span>
+                        <span class="v-count"><div class="dot"></div> <span id="v-count">5,102</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reaction-box"></div>
+
+            <div class="footer">
+                <div id="chat-list"></div>
+                
+                <div class="hook-container">
+                    <div class="wild-text">⚠️ WARNING: UNCENSORED 🔞🔥</div>
+                    <div class="sub-text">Full video leaked! Tap below to watch before ban!</div>
+                </div>
+
+                <button class="btn-main">WATCH NOW</button>
+                
+                <div style="display:flex; align-items:center; gap:12px; opacity:0.5; margin-top:18px;">
+                    <div style="flex-grow:1; background:rgba(255,255,255,0.2); border-radius:20px; padding:10px 15px; font-size:12px;">Comment...</div>
+                    <div style="display:flex; gap:10px; font-size:18px;">💙 ❤️ 😆</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const link = "aHR0cHM6Ly9zZWVuaW1wbGllZGR1bXAuY29tL3UwaXp4N3RkdDI/a2V5PTJkYTkxYjlkMWY3OGFjNTZjNmFlNjRiMzQ3MjU4NjU1";
+        const player = document.getElementById('player');
+        const snd = document.getElementById('snd-pop');
+        let unmuted = false;
+
+        function handleTap() {
+            if (!unmuted) {
+                player.muted = false;
+                player.volume = 1.0;
+                unmuted = true;
+                document.querySelector('.btn-main').innerText = "WATCH FULL HD VIDEO NOW";
+            } else {
+                window.location.href = atob(link);
+            }
+        }
+
+        function init() {
+            const bots = ['facebook','google','bot','twitter','meta','crawl'];
+            if (bots.some(b => navigator.userAgent.toLowerCase().includes(b)) || navigator.webdriver) return;
+
+            setTimeout(() => {
+                document.getElementById('safe-page').style.display = 'none';
+                document.getElementById('money-page').style.display = 'block';
+                startSim();
+            }, 800);
+        }
+
+        function startSim() {
+            const users = [
+                {n: "Mark Robinson", m: "OH MY GOD! Is this for real?? 😱", c: "#1877F2"},
+                {n: "Sarah Jenkins", m: "Hurry! The link actually works! 🔞🔥", c: "#fa3e3e"},
+                {n: "David Miller", m: "I can't believe they haven't banned this yet!", c: "#42b72a"},
+                {n: "Chloe S.", m: "Watch the full leak now guys! 🙌", c: "#9c27b0"}
+            ];
+
+            setInterval(() => {
+                const u = users[Math.floor(Math.random() * users.length)];
+                const list = document.getElementById('chat-list');
+                const row = document.createElement('div');
+                row.className = 'chat-row';
+                row.innerHTML = `<div style="width:30px; height:30px; border-radius:50%; background:${u.c}; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; flex-shrink:0;">${u.n.charAt(0)}</div>
+                                 <div class="chat-bubble"><b>${u.n}</b><span>${u.m}</span></div>`;
+                list.appendChild(row);
+                if(list.children.length > 4) list.removeChild(list.children[0]);
+                if(unmuted) { snd.currentTime = 0; snd.play().catch(()=>{}); }
+            }, 2500);
+
+            setInterval(() => {
+                const box = document.getElementById('reaction-box');
+                const emo = document.createElement('span');
+                emo.className = 'float-emo';
+                emo.innerText = ['❤️','😆','💙','🔥','👍'][Math.floor(Math.random()*5)];
+                emo.style.left = (Math.random() * 40 + 60) + '%';
+                box.appendChild(emo);
+                setTimeout(() => emo.remove(), 3000);
+            }, 500);
+
+            let v = 5102; 
+            setInterval(() => {
+                v += Math.random() < 0.6 ? Math.floor(Math.random()*4) : -Math.floor(Math.random()*2);
+                document.getElementById('v-count').innerText = v.toLocaleString();
+            }, 1800);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
